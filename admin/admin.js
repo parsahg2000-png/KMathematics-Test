@@ -4,6 +4,39 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const shell = html => { app.innerHTML = '<div class="sub"><div class="wrap"><h1 class="gold">پنل ادمین</h1><p>مدیریت KMathematics</p></div></div><div class="wrap">' + html + '</div>'; };
   const status = (s, bad=false) => { const el=document.getElementById('status'); if(el){el.textContent=s;el.className=bad?'err':'mut';} };
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function retryRequest(task,label){
+    let last;
+    for(let attempt=0;attempt<3;attempt++){
+      try{
+        const result=await task();
+        if(result?.error)throw result.error;
+        return result;
+      }catch(err){
+        last=err;
+        if(attempt<2)await wait(700*(attempt+1));
+      }
+    }
+    const message=last?.message||String(last||'');
+    if(/failed to fetch|networkerror|load failed/i.test(message))throw Error('ارتباط با سرور برقرار نشد. اینترنت یا دسترسی به Supabase را بررسی کن و دوباره تلاش کن.');
+    throw Error(label+': '+message);
+  }
+  async function optimizeImage(file){
+    if(!file)return file;
+    if(!('createImageBitmap' in window))return file;
+    try{
+      const bitmap=await createImageBitmap(file);
+      const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      bitmap.close?.();
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
+      return blob&&blob.size<file.size?blob:file;
+    }catch(_){return file;}
+  }
   let exams=[], banks=[], active='exams';
   const btn=(id,label,cls='s')=>'<button class="btn '+cls+'" id="'+id+'" type="button">'+label+'</button>';
 
@@ -61,9 +94,25 @@
   async function saveExam(user){
     const items=collectQuestions(),id=document.getElementById('eid').value||'exam-'+Date.now(),uploaded=[],questions=[];
     status('در حال بارگذاری عکس سؤال‌ها…');
-    for(let i=0;i<items.length;i++){const x=items[i];let image_path=x.oldPath,image_url=x.oldUrl;if(x.file){const ext=x.file.type==='image/png'?'png':x.file.type==='image/webp'?'webp':'jpg',path=id+'/question-'+(i+1)+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;const up=await db.storage.from('question-images').upload(path,x.file,{contentType:x.file.type,upsert:false});if(up.error){if(uploaded.length)await db.storage.from('question-images').remove(uploaded);throw Error(up.error.message);}uploaded.push(path);image_path=path;image_url=db.storage.from('question-images').getPublicUrl(path).data.publicUrl;}questions.push({q:x.q,options:x.options,answer:x.answer,solution:x.solution,image_path,image_url});}
+    for(let i=0;i<items.length;i++){
+      const x=items[i];let image_path=x.oldPath,image_url=x.oldUrl;
+      if(x.file){
+        const blob=await optimizeImage(x.file);
+        const ext=blob.type==='image/webp'?'webp':blob.type==='image/png'?'png':'jpg';
+        const path=id+'/question-'+(i+1)+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
+        try{
+          await retryRequest(()=>db.storage.from('question-images').upload(path,blob,{contentType:blob.type||x.file.type,upsert:false}),'آپلود تصویر');
+        }catch(err){
+          if(uploaded.length)await db.storage.from('question-images').remove(uploaded).catch(()=>{});
+          throw err;
+        }
+        uploaded.push(path);image_path=path;image_url=db.storage.from('question-images').getPublicUrl(path).data.publicUrl;
+      }
+      questions.push({q:x.q,options:x.options,answer:x.answer,solution:x.solution,image_path,image_url});
+    }
     const row={id,title:document.getElementById('etitle').value.trim(),description:document.getElementById('edesc').value.trim(),minutes:Number(document.getElementById('emin').value)||0,choices:4,questions,updated_at:new Date().toISOString()};
-    const {error}=await db.from('exams').upsert(row);if(error){if(uploaded.length)await db.storage.from('question-images').remove(uploaded);throw Error(error.message);}
+    try{await retryRequest(()=>db.from('exams').upsert(row),'ذخیره آزمون');}
+    catch(err){if(uploaded.length)await db.storage.from('question-images').remove(uploaded).catch(()=>{});throw err;}
     const old=exams.find(x=>x.id===id);if(old){const keep=new Set(questions.map(q=>q.image_path).filter(Boolean)),obsolete=(old.questions||[]).map(q=>q.image_path).filter(p=>p&&!keep.has(p));if(obsolete.length)await db.storage.from('question-images').remove(obsolete);}
     status('آزمون با موفقیت ذخیره شد.');await loadData(user);
   }
