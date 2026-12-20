@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000"><title>اجرای آزمون | KMathematics</title><link rel="stylesheet" href="assets/css/site.css"></head>
+<body data-nav="exam"><main id="app"><div class="wrap"><p class="mut">در حال بارگذاری آزمون…</p></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/supabase-config.js"></script><script src="assets/js/site.js"></script><script>
+(async()=>{const app=document.getElementById('app'),id=new URLSearchParams(location.search).get('id');if(!id){app.textContent='شناسه آزمون مشخص نیست.';return;}const {data,error}=await window.kmSupabase.from('exams').select('id,title,description,minutes,choices,questions').eq('id',id).single();if(error||!data){app.textContent='آزمون پیدا نشد یا دریافت آن ناموفق بود.';return;}window.EXAM={title:data.title,desc:data.description,minutes:data.minutes,choices:data.choices,questions:data.questions||[]};const s=document.createElement('script');s.src='assets/js/exam.js';document.body.appendChild(s);})();
+</script></body></html>
