@@ -1,0 +1,1 @@
+PDF files for the KMathematics question bank belong in this folder. In the admin panel, register each file using its path, for example: pdfs/algebra.pdf
