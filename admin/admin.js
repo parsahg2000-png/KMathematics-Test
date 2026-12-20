@@ -82,7 +82,7 @@
       });
     }
     const bf=document.getElementById('bank-form');
-    if(bf)bf.onsubmit=async ev=>{ev.preventDefault();const editing=document.getElementById('qid').value;const path=document.getElementById('qpath').value.trim().replace(/^\\/+|\\/+$/g,'');if(!/^pdfs\\/[A-Za-z0-9_ .()\\-\\u0600-\\u06FF]+\\.pdf$/i.test(path)||path.includes('..'))return status('مسیر باید به شکل pdfs/name.pdf و بدون .. باشد.',true);
+    if(bf)bf.onsubmit=async ev=>{ev.preventDefault();const editing=document.getElementById('qid').value;const path=document.getElementById('qpath').value.trim().replace(/^\/+|\/+$/g,'');if(!/^pdfs\/[A-Za-z0-9_ .()\\-\\u0600-\\u06FF]+\\.pdf$/i.test(path)||path.includes('..'))return status('مسیر باید به شکل pdfs/name.pdf و بدون .. باشد.',true);
       const id=editing||'pdf-'+Date.now();status('در حال ذخیره اطلاعات…');
       const row={id,title:document.getElementById('qtitle').value.trim(),topic:document.getElementById('qtopic').value.trim(),level:document.getElementById('qlevel').value.trim(),description:document.getElementById('qdesc').value.trim(),file_path:path};
       const {error}=await db.from('question_bank').upsert(row);if(error){status(error.message,true);return;}status('اطلاعات مجموعه ذخیره شد. فایل PDF باید در پوشه pdfs مخزن GitHub موجود باشد.');await loadData(user);
