@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>آزمون نمونه | KMathematics</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-root="../" data-nav="exam">
+<main id="app"></main>
+<script>
+window.EXAM={
+  title:'آزمون نمونه',
+  desc:'سه سوال برای امتحان سیستم آزمون.',
+  minutes:5, // اگه تایمر نمی‌خوای، این خط رو پاک کن
+  questions:[
+    // answer = شماره‌ی گزینه‌ی درست، از ۰ شروع می‌شه (۰ یعنی گزینه‌ی اول)
+    {q:'مشتق تابع $x^2$ کدومه؟', options:['$x$','$2x$','$x^2$','$2$'], answer:1, solution:'طبق قاعده‌ی توان، مشتق $x^n$ برابر $nx^{n-1}$ می‌شه؛ پس مشتق $x^2$ می‌شه $2x$.'},
+    {q:'حاصل ۷ × ۸ چنده؟', options:['۵۴','۵۶','۶۳','۴۸'], answer:1, solution:'۷ × ۸ = ۵۶.'},
+    {q:'ریشه‌ی دوم ۱۴۴ چنده؟', options:['۱۰','۱۱','۱۲','۱۴'], answer:2, solution:'۱۲ × ۱۲ = ۱۴۴.'}
+  ]
+};
+</script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/exam.js"></script>
+</body>
+</html>

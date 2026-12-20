@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>نمونه سوال | KMathematics</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-root="../" data-nav="bank">
+<main id="app"></main>
+<script>
+window.QSET={
+  title:'نمونه سوال',
+  desc:'سه سوال با پاسخ تشریحی.',
+  questions:[
+    // سوال تستی: options و answer (شماره‌ی گزینه‌ی درست، از ۰ شروع می‌شه) رو بذار
+    {q:'مشتق تابع $x^3$ کدومه؟', options:['$x^2$','$3x$','$3x^2$','$x^3$'], answer:2, solution:'مشتق $x^n$ برابر $nx^{n-1}$ می‌شه؛ پس مشتق $x^3$ می‌شه $3x^2$.'},
+    // سوال تشریحی: فقط solution
+    {q:'معادله‌ی $2x+6=0$ رو حل کن.', solution:'$2x=-6$ و در نتیجه $x=-3$.'},
+    {q:'حاصل ۹ × ۶ چنده؟', options:['۵۴','۴۸','۶۳','۵۶'], answer:0, solution:'۹ × ۶ = ۵۴.'}
+  ]
+};
+</script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/qset.js"></script>
+</body>
+</html>
