@@ -33,7 +33,7 @@ if(ls){
 
 d.querySelectorAll('[data-count]').forEach(s=>{
   const c=(window[s.dataset.count]||[]).length;
-  s.textContent=c?K.fa(c)+' '+s.dataset.unit:'به‌زودی';
+  s.textContent=c?K.fa(c)+' '+s.dataset.unit:'مشاهده';
 });
 
 const bg=d.querySelector('.bg'),mq=matchMedia('(prefers-reduced-motion:reduce)');
