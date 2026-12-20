@@ -135,3 +135,11 @@ label.btn{cursor:pointer;margin-bottom:8px}
 #app>.wrap{display:flex;flex-direction:column;align-items:center}
 #app>.wrap>.ad{width:100%;max-width:820px;margin-inline:auto}
 #app>.wrap>.ad#login-form{max-width:480px}
+
+/* Mobile admin layout alignment */
+@media(max-width:560px){
+  #app{width:100%;min-width:0}
+  #app>.wrap{display:block;width:calc(100% - 32px);max-width:820px;margin-left:auto;margin-right:auto}
+  #app>.wrap>.ad{display:block;width:100%;max-width:820px;margin-left:auto;margin-right:auto}
+  #app>.wrap>.ad#login-form{width:100%;max-width:480px}
+}
