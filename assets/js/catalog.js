@@ -10,7 +10,7 @@
   }else{
    const {data,error}=await db.from('question_bank').select('id,title,topic,level,description,file_path').order('created_at',{ascending:false});
    if(error){list.innerHTML='<p class="err">دریافت بانک سؤال ناموفق بود: '+esc(error.message)+'</p>';return;}
-   list.innerHTML=data.length?'<div class="idx">'+data.map(x=>{const u=db.storage.from('question-pdfs').getPublicUrl(x.file_path).data.publicUrl;return '<a class="row" href="'+esc(u)+'" target="_blank" rel="noopener"><div><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||'')+'</p></div><small>'+esc(x.topic||'')+(x.level?' · '+esc(x.level):'')+' · PDF</small></a>';}).join('')+'</div>':'<div class="empty"><b>هنوز فایلی اضافه نشده</b><p>فایل‌های PDF این‌جا قرار می‌گیرن.</p></div>';
+   list.innerHTML=data.length?'<div class="idx">'+data.map(x=>{const p=String(x.file_path||'').replace(/^\\/+|\\/+$/g,'');const valid=/^pdfs\\/[A-Za-z0-9_ .()\\-\\u0600-\\u06FF]+\\.pdf$/i.test(p)&&!p.includes('..');const u=valid?new URL(p,document.baseURI).href:'#';return '<a class="row" href="'+esc(u)+'" '+(valid?'download':'aria-disabled="true"')+'><div><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||'')+'</p></div><small>'+esc(x.topic||'')+(x.level?' · '+esc(x.level):'')+' · '+(valid?'دانلود PDF':'مسیر نامعتبر')+'</small></a>';}).join('')+'</div>':'<div class="empty"><b>هنوز فایلی اضافه نشده</b><p>فایل‌های PDF این‌جا قرار می‌گیرن.</p></div>';
   }
  }
  run();
