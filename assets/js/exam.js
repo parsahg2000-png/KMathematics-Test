@@ -5,7 +5,7 @@ if(/\$|\\\(/.test(JSON.stringify(E)))K.loadMath();
 const clock=s=>fa(String(Math.floor(s/60)).padStart(2,'0'))+':'+fa(String(s%60).padStart(2,'0'));
 const $=id=>document.getElementById(id);
 const lab=(q,k)=>q.options?esc(q.options[k]):'گزینه‌ی '+fa(k+1);
-const body=q=>q.img?`<img class="qimg" src="${K.root+esc(q.img)}" alt="">`:`<p class="q">${esc(q.q)}</p>`;
+const body=q=>q.image_url?`<img class="qimg" src="${esc(q.image_url)}" alt="تصویر سؤال">`:q.img?`<img class="qimg" src="${K.root+esc(q.img)}" alt="تصویر سؤال">`:`<p class="q">${esc(q.q)}</p>`;
 
 function shell(h){
   app.innerHTML=`<div class="sub"><div class="wrap"><h1 class="gold">${esc(E.title)}</h1>${E.desc?`<p>${esc(E.desc)}</p>`:''}</div></div><div class="wrap"><div class="xp">${h}</div></div>`;
